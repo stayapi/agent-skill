@@ -235,12 +235,13 @@ Jin Jiang, Metropolo, Campanile, Golden Tulip, Lavande, Vienna, 7 Days, and othe
 
 ## MakeMyTrip India
 
-Use a MakeMyTrip city code and dated stay for search. Search returns the numeric `hotel_id` for details and reviews. Prices are INR listing prices; prefer the tax-and-fee-inclusive amount when the response provides it. Room inventory is not yet available.
+Use a MakeMyTrip city code and dated stay for search. Search returns the numeric `hotel_id` for details and reviews. Prices are INR listing prices; prefer the tax-and-fee-inclusive amount when the response provides it. Use hotel rates for dated room rate plans and their nightly prices; unknown prices remain null.
 
 | MCP tool | REST | What it does |
 |---|---|---|
 | `makemytrip_search_hotels` | `GET /v1/makemytrip/search` | Dated India city search. Takes `city_code`, future check-in/check-out, adults, one room, optional child ages, limit, and an opaque cursor. Reuse a cursor only with identical search inputs and limit. |
 | `makemytrip_get_hotel_details` | `GET /v1/makemytrip/hotel/details` | Hotel description, amenities, location, and public photos by numeric `hotel_id` and stay. |
+| `makemytrip_get_hotel_rates` | `GET /v1/makemytrip/hotel/rates` | Dated room rate plans and nightly INR prices before taxes, taxes and fees, and including taxes. Same inputs and limits as details. |
 | `makemytrip_get_hotel_reviews` | `GET /v1/makemytrip/hotel/reviews` | Reviews by numeric `hotel_id`; start with `next_ota=MMT` and continue only while `source_changed` is false and `next_start` is present. |
 
 ## OpenTable

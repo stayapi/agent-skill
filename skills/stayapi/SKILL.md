@@ -2,7 +2,7 @@
 name: stayapi
 description: Fetch live hotel, vacation-rental, and restaurant data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, or restaurant search and reservation data, or Google Maps place search and details (hours, phone, ratings) — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
 metadata:
-  version: 0.1.82
+  version: 0.1.83
 ---
 
 # StayAPI — Live Hotel & Travel Data
@@ -28,6 +28,8 @@ Trip.com city/stay search supports an optional hotel-name keyword and up to 20 f
 
 
 StayAPI is a hosted API that returns live, structured data from the major travel platforms: Booking.com, Airbnb, Expedia, Vrbo, Google Hotels / Google Travel / Google Reviews / Google Maps, TripAdvisor, Agoda, Trip.com, HolidayCheck, Accor (ALL), Radisson, Marriott Bonvoy, Hilton, Hyatt (URL resolution and rooms beta), WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. One successful data call or definitive business negative costs one quota unit, on any platform, over either transport. MCP input/provider/protocol failures do not consume quota.
+
+For MakeMyTrip India, search by city and stay, then use `makemytrip_get_hotel_rates` with the returned hotel ID and the same stay for room rate plans and nightly INR prices. See the [tool reference](references/tools.md#makemytrip-india).
 
 Canonical links:
 
