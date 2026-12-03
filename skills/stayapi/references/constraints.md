@@ -21,7 +21,7 @@
   with optional date-qualified displayed prices only; it never confirms availability.
 - Expedia rates require a `property_id` of ASCII digits without a leading zero, ordered nonpast dates, and optional
   `children_ages` as a JSON integer array of at most six ages 0–17. Expedia/Vrbo
-  discovery is REST-only; discovery cards omit prices and do not confirm availability.
+  discovery cards do not confirm availability; Vrbo cards omit prices.
 - Sort names differ: Booking/HolidayCheck `recent_desc`, Airbnb `MOST_RECENT`, Google
   reviews `newest`, Agoda `7`. Check the tool schema before a chronological backfill.
 - Page caps: Booking 25, Airbnb 50, HolidayCheck 10, Agoda 20, OpenTable 25, WeHotel 20;

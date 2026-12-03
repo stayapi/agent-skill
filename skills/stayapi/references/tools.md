@@ -14,12 +14,13 @@ Every capability, grouped by platform. Each row gives the MCP tool name and the 
 - [Radisson](#radisson)
 - [Marriott Bonvoy](#marriott-bonvoy)
 - [Hilton](#hilton)
+- [IHG](#ihg) · [Wyndham](#wyndham)
 - [Hyatt](#hyatt)
 - [Kayak](#kayak)
 - [WeHotel (Jin Jiang)](#wehotel-jin-jiang)
 - [MakeMyTrip India](#makemytrip-india)
 - [OpenTable](#opentable)
-- [Agoda](#agoda) · [Trip.com](#tripcom) · [Meta (geocoding)](#meta-geocoding)
+- [Agoda](#agoda) · [Trip.com](#tripcom) · [Ctrip](#ctrip) · [Meta](#meta)
 - [Display (ChatGPT hotel cards)](#display-chatgpt-hotel-cards)
 - [URL vs ID — which to pass](#url-vs-id--which-to-pass)
 - [Quota, billing, and errors](#quota-billing-and-errors)
@@ -38,9 +39,14 @@ Every capability, grouped by platform. Each row gives the MCP tool name and the 
 | `booking_hotel_rooms` | `GET /v1/booking/hotel/rooms?hotel_id=` | Room availability & rates for a stay, incl. `availability_summary.total_available_rooms`. Use the search's `country_market` so prices match. Recovered offers carry `inventory_scope="recommended"`; counts cover only those offers. `rooms[].facilities` is omitted; use the room-type catalog for amenities. `inventory_scope="desktop_listed"` means listed offers, not guaranteed completeness. `price.requires_sign_in` remains null without explicit evidence; Genius labels alone do not prove eligibility. Display totals may exclude charges: inspect `tax_basis`, `charges_included` and `charges_excluded`. Family/multi-room fit can be unknown. Each rate includes `cancellation_policy_title`, a localized plain-text cancellation-policy summary or null when unavailable, and `cancellation_deadline_date`, the property-local calendar date of the free-cancellation deadline (`YYYY-MM-DD`) or null when unavailable or not applicable. The date does not specify an exact cutoff time or time zone, or guarantee free cancellation throughout that day; refer to the rate policy for conditions. `refundable_until` remains an exact timestamp or null, and `cancellation_policy` is unchanged. An unknown `hotel_id` is `no_results` (REST 404). |
 | `booking_hotel_reviews` | `GET /v1/booking/hotel/reviews?hotel_id=` | Paginated reviews: `page` ≥ 1, `per_page` 1–25; an empty page has `has_next_page: false`. `sort=recent_desc` for chronological backfill. Unknown hotel → `no_results` (REST 404). Review IDs are opaque strings; deduplicate by ID. Reviewer IDs, travel purpose and selected room photos are omitted. Unknown incentive status and unavailable reviewer review counts are null. |
 | `booking_hotel_photos` | `GET /v2/booking/hotel/photos?hotel_id=` | Full gallery; signed URLs at three sizes. MCP: `limit` (default 20, `0` = all) + `size` to trim; `metadata.photo_count` = full total. Never rebuild photo URLs from ids. |
+| `booking_hotel_reviews_summary` | `GET /v1/booking/hotel/reviews/summary?hotel_id=` | Total review count plus counts by language, traveler type and popular topic. |
+| `booking_hotel_review_scores` | `GET /v1/booking/hotel/reviews/scores?hotel_id=` | Overall and per-category scores (staff, cleanliness, comfort, facilities, location, value_for_money, wifi), score bands, scores by traveler type. |
+| `booking_hotel_facilities` | `GET /v1/booking/hotel/facilities?hotel_id=` | Property-wide facilities grouped by category, plus popular highlights. Room amenities are in the room-type catalog. |
+| `booking_hotel_prices` | `GET /v1/booking/hotel/prices?hotel_id=&check_in=&check_out=` | Compact quote: `pricing_summary` (cheapest per night / total, net, taxes) plus one flat entry per room/rate and `is_soldout`. Use `booking_hotel_rooms` for full rate objects and availability counts. Dates required (MCP `checkin`/`checkout`); `adults` 1–10, `rooms` 1–10. Confirmed sold out = success with `is_soldout: true`. |
+| `booking_search_by_url` | `GET /v1/booking/search_by_url?url=` | Run a search from a Booking.com `searchresults.html` URL (destination, dates, guests, rooms, paging, `lang`, `selected_currency`, `nflt` filters read from it; `order` ignored). Same results as search. A hotel-page URL is `invalid_input` (REST 400). |
 | — | `GET /v1/booking/hotel/url-to-id?url=` | Canonical hotel URL → numeric `hotel_id`. Slow: 5–40 s; cache the result. |
 
-REST additionally exposes `hotel/reviews/summary`, `hotel/reviews/scores`, `hotel/facilities`, `hotel/prices`, and `search_by_url` — see https://stayapi.com/docs. The three REST review endpoints return empty success data for valid zero-review hotels and `NOT_FOUND` for nonexistent IDs.
+Reviews, summary and scores return empty success data for valid zero-review hotels and `NOT_FOUND` (MCP `no_results`) for nonexistent IDs; so do facilities and prices for an unknown hotel.
 
 Every Booking `url` input must be a Booking.com hotel page, `https://www.booking.com/hotel/{cc}/{slug}.html`. Query strings, fragments, language suffixes (`.en-gb.html`) and a missing `https://` are normalized; anything else is `invalid_input` on `url` (REST 400).
 
@@ -107,6 +113,7 @@ Use these for "what's near X / find places like Y / opening hours / phone / is i
 | `tripadvisor_geo_search` | `GET /v1/tripadvisor/geo-search` | Place name → `geo_id`. First step before area search. |
 | `tripadvisor_search_hotels` | `GET /v1/tripadvisor/search` | Hotels in a `geo_id` area; each carries a `location_id`. Optional `check_in`/`check_out`: both or neither. |
 | `tripadvisor_hotel_details` | `GET /v1/tripadvisor/hotel/details/{location_id}` or `…/hotel/details-from-url?url=` | One hotel's details, including highlighted amenities when available (not a complete list). No `contact.website` or `num_rooms`. URL→ID is instant. |
+| `tripadvisor_hotel_subratings` | `GET /v1/tripadvisor/hotel/subratings/{location_id}` | Aggregate 1–5 ratings for location, rooms, value, cleanliness, service, sleep quality (null when unrated). None rated → `no_results` (REST 404). MCP also takes a hotel `url`. |
 | `tripadvisor_hotel_reviews` | `GET /v1/tripadvisor/hotel/reviews/{location_id}` or `…/hotel/reviews-from-url?url=` | Paginated reviews with `language`. At most 20 per page; `per_page` above 20 is treated as 20. |
 | `tripadvisor_hotel_prices` | `GET /v1/tripadvisor/hotel/prices/{location_id}` or `…/hotel/prices-from-url?url=` | Live provider offers (Booking, Agoda, …) for a required stay window. On search and prices, dates are YYYY-MM-DD, check-out after check-in, check-in not in the past (REST 400, MCP `invalid_input`). |
 
@@ -133,6 +140,7 @@ Covers Sofitel, Fairmont, Novotel, Ibis, and other Accor brands. Search takes `l
 | MCP tool | REST | What it does |
 |---|---|---|
 | `accor_search` | `GET /v1/accor/search` | Properties near coordinates / for a slug, each with its best available offer and `hotel_id`. `radius_km` 1–200 (default 50), `adults` 1–8, `limit` 1–50, `offset` ≥ 0; dates default to today / +1 night. |
+| `accor_hotel_url_to_id` | `GET /v1/accor/hotel/url-to-id?url=` | Accor hotel URL → `hotel_id` (+ normalized URL). Parsed locally; existence not checked. |
 | `accor_hotel_details` | `GET /v1/accor/hotel/details` | Full property content: contact, descriptions, room catalogue, facilities, media. |
 | `accor_hotel_amenities` | `GET /v1/accor/hotel/amenities` | Amenity categories/services with fee + location metadata. |
 | `accor_hotel_reviews` | `GET /v1/accor/hotel/reviews` | Guest reviews + hotel responses — capped at 20 total. |
@@ -192,6 +200,26 @@ reward offers per available room type, not exhaustive cash plans or Points & Mon
 | `hilton_search` | `GET /v1/hilton/search` | Search by a place query or coordinate pair. Returns a location match and hotel metadata, including a seven-character `hotel_code`; `limit` is 1–150 and defaults to 20. |
 | `hilton_hotel_url_to_id` | `GET /v1/hilton/hotel/url-to-id` | Parse a canonical HTTPS Hilton property or booking URL into its uppercase seven-character `hotel_code`. |
 | `hilton_rooms` | `GET /v1/hilton/rooms` | Dated room types with one starting cash `rates` offer and full-points standard/premium `reward_rates` for `hotel_code`; future `check_in`/`check_out`, `adults` 1–4 (default 2), `children` 0–6 (default 0), and USD/GBP/EUR currency (default USD). A positive child count requires exactly that many `child_ages` (0–17; repeated REST query parameter, integer list in MCP). `rooms` is 1–9 (default 1), with the same adults and child ages per room; every returned offer supports that many rooms of the same type and rate plan. Mixed types/parties are not combined. The response echoes `children`, `child_ages`, and `rooms`; `price_basis="per_room"` means all cash amounts and points totals are per room, not group totals. `total` is exact upstream cash stay total, not `per_night × nights`. Reward `points` is the check-in night; `points_total` is the stay total with dated `nightly_rates`. Empty rewards means none returned; cash `rates` may be empty for an award-only room and may carry nullable source `name`, `members_only`, and `login_required` fields. No Points & Money. `availability_status` is `available` or `unavailable`; verified unavailable returns success, an explanatory `availability_message`, empty `room_types`, and top-level `total: 0` (one credit). `native_currency` may be null for unavailable results; the message distinguishes no rooms, no rates, no matching starting cash/points offers for the room count, and a property that is not bookable for the stay, without establishing sold-out inventory or closure. Rooms with no qualifying cash offer and no rewards are omitted when other offers remain; unknown availability fails. |
+
+## IHG
+
+InterContinental, Holiday Inn, Crowne Plaza, Kimpton, voco, Hotel Indigo and other IHG brands. Search is by coordinates only (use `meta_coordinates_lookup` for a place name) and returns no prices; rooms keys off the `hotel_code` mnemonic.
+
+| MCP tool | REST | What it does |
+|---|---|---|
+| `ihg_search` | `GET /v1/ihg/search` | Hotels near `latitude`/`longitude`, nearest first; `radius_miles` 1–100 (default 50), `limit` 1–120 (default 50). Returns `hotel_code`, brand, address, coordinates, photos, review summary. No prices. |
+| `ihg_hotel_url_to_id` | `GET /v1/ihg/hotel/url-to-id` | ihg.com hotel URL → uppercase `hotel_code`. Local parse; does not check the hotel exists. |
+| `ihg_rooms` | `GET /v1/ihg/rooms` | Dated room types for `hotel_code`: cash `rates` in the hotel's currency and `reward_options` (points-only, then points+cash, cash part always USD). `adults` 1–8, `children` 0–6, `rooms` 1–9. No availability is a successful empty `room_types`; an unknown or inactive `hotel_code` is `no_results` (REST 404, one credit). |
+
+## Wyndham
+
+Wyndham, La Quinta, Ramada, Days Inn, Super 8, Travelodge, Wingate, Microtel and other Wyndham brands. Search is by coordinates only and returns no dated prices; rooms keys off the numeric `property_id`.
+
+| MCP tool | REST | What it does |
+|---|---|---|
+| `wyndham_search` | `GET /v1/wyndham/search` | Hotels near `latitude`/`longitude`, nearest first; `radius_miles` 1–100 (default 50), `limit` 1–100 (default 50). Returns `property_id`, `brand_code`, address, distance, rating, amenities, URL. |
+| `wyndham_hotel_url_to_id` | `GET /v1/wyndham/hotel/url-to-id` | wyndhamhotels.com hotel URL → numeric `property_id`, name, `brand_code`. A Wyndham URL matching no property is `no_results` (REST 404, one credit). |
+| `wyndham_rooms` | `GET /v1/wyndham/rooms` | Dated room types for `property_id`: cash, member, points+cash and free-night rates with daily rates and cancellation terms. `adults` 1–8, `children` 0–6, `rooms` 1–9, optional `corporate_code`. No bookable rooms is a successful empty `room_types`. |
 
 ## WeHotel (Jin Jiang)
 
@@ -253,13 +281,26 @@ Agoda review responses include nullable `owner_response` objects with nullable `
 | `tripcom_search_hotels` | `GET /v1/tripcom/hotels/search` | Positive Trip.com `city_id` and required `check_in`/`check_out`; USD default, adults 2/rooms 1 (1–6), limit 10 (1–20). Optional `hotel_name` (trimmed 1–200 characters, no control characters) requests a native name keyword within the required city/stay; returned `hotel_name` is normalized or null. First page only, no children. Nullable `price`: displayed advertised amount has unspecified tax inclusion; use source `total_amount` with its label and `notes` for local charges, never multiply rounded display prices. Returned hotel IDs feed reviews.  Selected-room names/beds/displayed guests/labels and hotel-card context are source descriptions, not policy or capacity guarantees. Crossed-out prices are source values. |
 | `tripcom_hotel_reviews` | `GET /v1/tripcom/hotel/reviews/{hotel_id}` | Paginated reviews (`page_size` 1–50). Per-review `source`: `tripcom`, `ctrip`, `expedia`, `hotelscom`, `tripadvisor`, or `unknown`. Aggregate Expedia ratings do not prove row provenance. `total_reviews` is the hotel aggregate; `pageable_reviews` mirrors `totalCountForPage` for the current feed and does not promise all aggregate rows are retrievable. A positive aggregate with zero pageable rows, or a later out-of-range page, returns an empty successful page. Missing or malformed upstream payloads return an upstream error, not an empty success. |
 
-Ctrip destination lookup is REST-only: `GET /v1/ctrip/destinations/lookup?query=Hangzhou&country=China`. The optional `country` is an exact English or localized country name. Ambiguous cities return 409 with candidates; regions return 422 with typed municipality suggestions. Supply `country` to help resolve a place within the intended country. Parent-place matches require the original name after case, accent, punctuation and spacing normalization, plus an explicit matching country; similar hotel names and wrong-country places are not substitutes. Exact supported places can return their containing Ctrip search city with `resolution=parent_city`; `name`/`city_id` describe that search city, not necessarily a legal municipality. `matched_place_name`, `matched_place_type`, and nullable `matched_place_id` preserve the matched place on the result and suggestions. Direct city matches, including verified full native aliases such as Sevilla/Seville, take priority over place-parent matches and use `resolution=city` with null matched-place fields. Short-name hierarchy ambiguity stays 409: use the full `Castellón de la Plana` name for city 41132 rather than treating `Castellón` as an unambiguous municipality. Exact cities take precedence over same-name provinces; province errors carry `region_type=province`, `destination_id`, and null `city_id`. Conflicting parent cities remain 409; hotel-only or unmatched names remain 404. Select a verified city ID before hotel search; lowering `limit` does not force a match. `country_en` is the provider-supplied English country name or null on the selected city and suggestions. A 503 `LOOKUP_CAPACITY_EXCEEDED` includes `Retry-After`; wait before retrying. Per-user rate limits remain 429.
+## Ctrip
 
-## Meta (geocoding)
+| MCP tool | REST | What it does |
+|---|---|---|
+| `ctrip_lookup_destination` | `GET /v1/ctrip/destinations/lookup?query=` | City or exact place (English or Chinese, 2–100 chars) → Ctrip `city_id`; optional `country`, `limit` 1–15. REST 409 (ambiguous) and 422 (region) are MCP `invalid_input` with `suggestions` (and `candidate_count` / `destination`), not billed. |
+| `ctrip_search_hotels` | `GET /v1/ctrip/hotels/search?city_id=` | First page only, `limit` 1–13. Optional paired dates (1–30 nights); default one night two weeks out. |
+| `ctrip_hotel_url_to_id` | `GET /v1/ctrip/hotel/extract-id?url=` | Local parse of a ctrip.com hotel URL → `hotel_id` and canonical URL. |
+| `ctrip_hotel_details` | `GET /v1/ctrip/hotel/details/{hotel_id}` | Content, ratings/subratings, amenities, policies, photos. Unknown hotel is `no_results`. |
+| `ctrip_hotel_rooms` | `GET /v1/ctrip/hotel/rooms/{hotel_id}` | Room types, availability and advertised lowest price (CNY). Per-rate-plan prices are login-gated (null). adults/rooms 1–8, up to 8 child ages 0–17. Slow; busy → `rate_limited` + `retry_after` (REST 503). |
+| `ctrip_hotel_reviews` | `GET /v1/ctrip/hotel/reviews/{hotel_id}` | Up to 10 first-page reviews (`page_size` 1–10). No reviews → `no_results` (REST 404). |
+
+Ctrip destination lookup: `GET /v1/ctrip/destinations/lookup?query=Hangzhou&country=China`. The optional `country` is an exact English or localized country name. Ambiguous cities return 409 with candidates; regions return 422 with typed municipality suggestions. Supply `country` to help resolve a place within the intended country. Parent-place matches require the original name after case, accent, punctuation and spacing normalization, plus an explicit matching country; similar hotel names and wrong-country places are not substitutes. Exact supported places can return their containing Ctrip search city with `resolution=parent_city`; `name`/`city_id` describe that search city, not necessarily a legal municipality. `matched_place_name`, `matched_place_type`, and nullable `matched_place_id` preserve the matched place on the result and suggestions. Direct city matches, including verified full native aliases such as Sevilla/Seville, take priority over place-parent matches and use `resolution=city` with null matched-place fields. Short-name hierarchy ambiguity stays 409: use the full `Castellón de la Plana` name for city 41132 rather than treating `Castellón` as an unambiguous municipality. Exact cities take precedence over same-name provinces; province errors carry `region_type=province`, `destination_id`, and null `city_id`. Conflicting parent cities remain 409; hotel-only or unmatched names remain 404. Select a verified city ID before hotel search; lowering `limit` does not force a match. `country_en` is the provider-supplied English country name or null on the selected city and suggestions. A 503 `LOOKUP_CAPACITY_EXCEEDED` includes `Retry-After`; wait before retrying. Per-user rate limits remain 429.
+
+## Meta
 
 | MCP tool | REST | What it does |
 |---|---|---|
 | `meta_coordinates_lookup` | `GET /v1/meta/coordinates-lookup` | Place name → candidate locations with `latitude`/`longitude`, type, country. Feeds OpenTable and Accor search. |
+| `meta_search` | `GET /v1/meta/search?hotel_name=&location=` | One hotel's links across booking sites (`booking_com`, `agoda`, `expedia`, `hotels_com`, `tripadvisor`, `kayak`, `priceline`, `marriott`, `hilton`, `ihg`, `hyatt`) and `official_website`; missing sites are null. Add `location` for accuracy. No results is 404 NO_RESULTS (MCP `no_results`). |
+| `meta_match` | `GET /v1/meta/match?name=&platform=` | Hotel name → canonical hotel page on one platform (`booking`, `agoda`, `tripadvisor`, `expedia`, `priceline`, `tripcom`, `kayak`); a Kayak URL ends in `.<hotel_id>.ksp`. No result or no matching page is 404 NO_RESULTS/NO_MATCH (MCP `no_results`). |
 
 ## Display (ChatGPT hotel cards)
 
@@ -341,21 +382,24 @@ ChatGPT works in developer mode (web, paid plans): chatgpt.com/plugins → **+**
 
 | MCP tool | REST | What it does |
 |---|---|---|
-| — | `GET /v1/expedia/destinations/lookup?query=` | Destination suggestions with numeric-string region IDs. |
-| — | `GET /v1/expedia/hotel/lookup?query=&region_id=` | Dateless HOTEL name suggestions in region context; property IDs compose with reviews/rates. Verified no matches return HTTP 200, `properties: []`, `count: 0`; upstream failures remain errors. |
-| — | `GET /v1/expedia/search?region_id=&check_in=&check_out=` | Dated primary cards. Required ordered dates, adults 1–8, offset 0–1000, limit 1–10; currency USD, EUR, GBP, AUD, CAD, JPY, THB, SGD, HKD, INR, NZD, BRL, MXN, CHF, DKK, NOK, SEK, KRW, MYR, IDR, PHP, SAR, TWD, VND, AED, PEN, CLP, COP, EGP, ARS, CNY, ISK and ZAR (USD default). Quotes use corresponding Expedia markets; prices/inventory/text language can differ, and verified regional canonical URLs are returned. Other currencies return 400. Each card has nullable `price`: `total` (whole stay, taxes/fees included), `currency`, nullable `per_night` (tax inclusion follows the market and presentation) and `total_before_discount`. Lead search price, not a bookable offer; use rates for offers. Optional filters: `stars=4,5` (1–5), `min_guest_rating` 7/8/9, `sort` recommended/price_low_to_high/price_high_to_low/star_rating/guest_rating, `free_cancellation=true`, `amenities` pool,free_parking,free_breakfast,pets (all must match); echoed in the response, resend them with `next_offset`. With free_cancellation/amenities the price is the matching (refundable/breakfast) rate. |
-| — | `GET /v1/expedia/hotel/details?property_id=` | Undated verified identity and available metadata. The numeric Expedia property URL may redirect. No dates, prices, or availability. Additional nullable metadata: address.region, telephone, image, property_type, room_count, check_in_time/check_out_time and identity-verified structured_data (original property JSON-LD). Independently confirmed missing properties return 404 NOT_FOUND; empty metadata alone or uncertain upstream failures remain 502. |
+| `expedia_lookup_destination` | `GET /v1/expedia/destinations/lookup?query=` | Destination suggestions with numeric-string region IDs. |
+| `expedia_hotel_lookup` | `GET /v1/expedia/hotel/lookup?query=&region_id=` | Dateless HOTEL name suggestions in region context; property IDs compose with reviews/rates. Verified no matches return HTTP 200, `properties: []`, `count: 0`; upstream failures remain errors. |
+| `expedia_search_hotels` | `GET /v1/expedia/search?region_id=&check_in=&check_out=` | Dated primary cards. Required ordered dates, adults 1–8, offset 0–1000, limit 1–10; currency USD, EUR, GBP, AUD, CAD, JPY, THB, SGD, HKD, INR, NZD, BRL, MXN, CHF, DKK, NOK, SEK, KRW, MYR, IDR, PHP, SAR, TWD, VND, AED, PEN, CLP, COP, EGP, ARS, CNY, ISK and ZAR (USD default). Quotes use corresponding Expedia markets; prices/inventory/text language can differ, and verified regional canonical URLs are returned. Other currencies return 400. Each card has nullable `price`: `total` (whole stay, taxes/fees included), `currency`, nullable `per_night` (tax inclusion follows the market and presentation) and `total_before_discount`. Lead search price, not a bookable offer; use rates for offers. Optional filters: `stars=4,5` (1–5), `min_guest_rating` 7/8/9, `sort` recommended/price_low_to_high/price_high_to_low/star_rating/guest_rating, `free_cancellation=true`, `amenities` pool,free_parking,free_breakfast,pets (all must match); echoed in the response, resend them with `next_offset`. With free_cancellation/amenities the price is the matching (refundable/breakfast) rate. |
+| `expedia_hotel_details` | `GET /v1/expedia/hotel/details?property_id=` | Undated verified identity and available metadata. The numeric Expedia property URL may redirect. No dates, prices, or availability. Additional nullable metadata: address.region, telephone, image, property_type, room_count, check_in_time/check_out_time and identity-verified structured_data (original property JSON-LD). Independently confirmed missing properties return 404 NOT_FOUND (MCP `no_results`); empty metadata alone or uncertain upstream failures remain 502. |
+| `expedia_hotel_reviews` | `GET /v1/expedia/hotel/reviews?property_id=` | Guest reviews, `page` from 0, `per_page` 1–5. `sort`: `recommended` (default), `recent_desc`/`most_recent` (newest first — use for date-range backfill, stop at your cutoff), `score_desc`, `score_asc`, `most_relevant`. Ratings are raw strings like "10/10 Excellent". No reviews on page 0 is 404 NO_REVIEWS (MCP `no_results`). |
 | `expedia_hotel_rates` | `GET /v1/expedia/hotel/rates?property_id=&check_in=&check_out=` | Live room offers. Per-plan `is_member_rate=true` flags conditional member pricing; null means unknown. `requires_sign_in` remains null without confirmed evidence; do not equate membership with sign-in. `total_price_amount` is the explicit displayed stay total (possibly rounded); `reservation_amount` can exclude mandatory property-collected charges and is not necessarily due now. `total_with_taxes_and_fees` is its deprecated alias, not an all-charges guarantee. Nightly fields remain null if not separately shown; never infer them from stay totals. MCP `children_ages` is a JSON integer array; REST uses comma-separated ages. Both accept up to six ages from 0–17; omit or use an empty MCP array for adults-only rates. `property_id` is ASCII digits without a leading zero (also on details/reviews). Adults 1–10, ordered nonpast YYYY-MM-DD dates. Currency supports USD, EUR, GBP, AUD, CAD, JPY, THB, SGD, HKD, INR, NZD, BRL, MXN, CHF, DKK, NOK, SEK, KRW, MYR, IDR, PHP, SAR, TWD, VND, AED, PEN, CLP, COP, EGP, ARS, CNY, ISK and ZAR (USD default) using corresponding Expedia market quotes; other codes are invalid input. Mismatched quote currencies fail rather than relabel prices. Finite nonnegative priced available inventory or explicit sold-out empties are valid; malformed or contradictory availability is a nonchargeable upstream error. |
 
 ## Vrbo
 
 | MCP tool | REST | What it does |
 |---|---|---|
-| — | `GET /v1/vrbo/destinations/lookup?query=` | Native destination region IDs. |
-| — | `GET /v1/vrbo/search?region_id=&check_in=&check_out=` | Dated discovery; same date/adult/page bounds as Expedia, but USD-only. Internal `property_id` is for reviews and rates; public `listing_id` (possibly ending in `ha`) is for URLs only. |
+| `vrbo_lookup_destination` | `GET /v1/vrbo/destinations/lookup?query=` | Native destination region IDs. |
+| `vrbo_search_listings` | `GET /v1/vrbo/search?region_id=&check_in=&check_out=` | Dated discovery; same date/adult/page bounds as Expedia, but USD-only. Internal `property_id` is for reviews and rates; public `listing_id` (possibly ending in `ha`) is for URLs only. |
+| `vrbo_listing_reviews` | `GET /v1/vrbo/listing/reviews/{property_id}` | Reviews by internal `property_id` (never the number in a public URL); `page_size` 1–20, `sort_by` recommended/newest/highest/lowest. Not found or no reviews → `no_results`. |
+| `vrbo_listing_url_to_id` | `GET /v1/vrbo/listing/extract-id?url=` | Listing URL → internal `property_id`. Reads the listing page (up to ~30 s); cache the result. No ID in the page → `no_results`. |
 | `expedia_hotel_rates` | `GET /v1/expedia/hotel/rates?property_id=&check_in=&check_out=` | Vrbo listing prices: pass the internal `property_id` (from search or `/v1/vrbo/listing/extract-id`). Same contract as Expedia rates. Quote the rate plan's total price — it can include rental fees, so never compute nightly × nights. |
 
-For both providers, search responses (and Expedia property-name lookup) report `availability_verified: false`; destination suggestions do not carry that field. Continue only using `next_offset`/`next_limit`, never infer completeness from count. Expedia review items include nullable `owner_response` objects (`text`, `published_date`, `author`, all nullable strings); only the first management reply is returned and its date retains source formatting. Native Vrbo property-name lookup is not available; do not substitute a search engine or fabricate a resolver. Expedia exposes only `expedia_hotel_rates` through MCP (it also prices Vrbo internal `property_id`s); Expedia discovery/details/reviews and all other Vrbo operations use REST.
+For both providers, search responses (and Expedia property-name lookup) report `availability_verified: false`; destination suggestions do not carry that field. Continue only using `next_offset`/`next_limit`, never infer completeness from count. Expedia review items include nullable `owner_response` objects (`text`, `published_date`, `author`, all nullable strings); only the first management reply is returned and its date retains source formatting. Native Vrbo property-name lookup is not available; do not substitute a search engine or fabricate a resolver. `expedia_hotel_rates` also prices Vrbo internal `property_id`s.
 
 ### Booking family rates and labels
 
@@ -378,11 +422,11 @@ not a combined multi-room reservation total. See the public Booking endpoint doc
 
 For Agoda review comments, absent scores serialize as `review_score: null` in REST; the MCP comments result may omit `review_score`. Never infer it from a page.
 
-### Booking review aggregates (REST only)
+### Booking review aggregates
 
-Use `/v1/booking/hotel/reviews/summary?hotel_id=` for total reviews, grouped
+Use `booking_hotel_reviews_summary` (`/v1/booking/hotel/reviews/summary?hotel_id=`) for total reviews, grouped
 languages, up to four traveler categories and up to ten topic counts. Use
-`/v1/booking/hotel/reviews/scores?hotel_id=` for overall/category scores and
+`booking_hotel_review_scores` (`/v1/booking/hotel/reviews/scores?hotel_id=`) for overall/category scores and
 `score_percentage`: five bands [9,10.1), [7,9), [5,7), [3,5), [1,3),
 with labels Wonderful, Good, Okay, Poor, Very Poor and count/whole percent.
 `score_distribution` is removed. Rounded percentages can sum near 100.
