@@ -128,7 +128,7 @@ curl -sS "${AUTH[@]}" -G "$BASE/v1/google_travel/search" \
   -d check_in=2026-09-11 -d check_out=2026-09-13 -d adults=2 -d currency=USD -d min_rating=4.0
 ```
 
-- `query` is free text ("hotels in Phuket", "maldives hotels"); `check_in`/`check_out` are an optional pair (future dates, checkout after checkin) — without them Google picks default dates
+- `query` is free text ("hotels in Phuket", "maldives hotels"); `check_in`/`check_out` are an optional pair (check-in today to 330 days ahead — later is `invalid_input` / REST 400 — checkout after checkin) — without them Google picks default dates
 - `min_rating` accepts only `3.5`, `4.0` or `4.5` (Google's own guest-rating filter); **there is no max-price filter** — filter the response client-side for price caps
 - ~20 cards per page; `page` paginates (`has_more`). Pages can overlap slightly, so dedupe by `entity_token` if you merge them
 
