@@ -2,7 +2,7 @@
 name: stayapi
 description: Fetch live hotel, vacation-rental, and restaurant data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, or restaurant search and reservation data, or Google Maps place search and details (hours, phone, ratings) — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
 metadata:
-  version: 0.1.80
+  version: 0.1.81
 ---
 
 # StayAPI — Live Hotel & Travel Data
@@ -92,7 +92,7 @@ The core flows below cover most requests; [references/workflows.md](references/w
 3. **Guest reviews & date-range backfill** (Booking): paginated reviews; `sort=recent_desc` + paginate-until-cutoff for "all reviews since X".
 4. **Google Travel hotel search**: free-text query ("hotels in Lisbon") + optional dates → priced hotel cards, each with an `entity_token` for the other `google_travel_*` tools.
 5. **Google reviews for a place**: name or `data_id` → Google reviews with pagination.
-6. **Airbnb destination search, details, reviews & calendar**: destination (city or postal code) → listing cards, 18 per page (pages 1–15), then `listing_id` → details (dates required), reviews, or 1–12 months of daily availability.
+6. **Airbnb destination search, details, pricing, reviews & calendar**: destination (city or postal code) → listing cards, 18 per page (pages 1–15), then `listing_id` → details or pricing / cancellation policy / payment methods (dates required), overview or photos (no dates), reviews, or 1–12 months of daily availability.
 7. **HolidayCheck hotel data**: hotel name → UUID search result → details or one fixed ten-review page; `recent_desc` for newest-first review collection.
 8. **Kayak city calendar or property content**: city name → `kayak_lookup_destination` → `city_id` → `kayak_buzz_calendar` for relative bands. For a hotel name, `kayak_hotel_lookup` → `hotel_id` → `kayak_hotel_reviews`. For a property URL, use `kayak_hotel_url_to_id` once, call details/photos/amenities with the canonical URL, and paginate reviews with the extracted hotel ID. Kayak does not provide live room rates through this surface.
 

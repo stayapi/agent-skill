@@ -53,9 +53,14 @@ Airbnb `listing_id` values in REST and MCP responses are decimal strings, includ
 | `airbnb_search_listings` | `GET /v1/airbnb/search?location=` | Destination listings; `location` is a city, neighborhood or postal code. `page` 1–15 (18 per page) with `total_pages`/`has_next_page`; dedupe overlapping pages/areas by `listing_id`. Optional paired dates; undated results omit prices and neither mode verifies availability. No property-name lookup. |
 | `airbnb_listing_details` | `GET /v1/airbnb/listing/{id}/details` or `/v1/airbnb/listing/details-from-url?url=` | Listing details. `check_in`/`check_out` required, ordered, check-in not in the past; `adults` 1–16, `children` 0–10, `infants` 0–5, `pets` 0–5. A listing that no longer exists → `no_results` (REST 404). URL parsing is instant. |
 | `airbnb_listing_reviews` | `GET /v1/airbnb/listing/reviews/{id}` or `/v1/airbnb/listing/reviews-from-url?url=` | Reviews, `limit` 1–50, `sort_by=BEST_QUALITY\|MOST_RECENT`. REST `total_count` can be null (total unknown). |
+| `airbnb_listing_pricing` | `GET /v1/airbnb/listing/{id}/pricing` or `/v1/airbnb/listing/pricing-from-url?url=` | Price of a stay: nightly rate, nights, fees, total (+ formatted), currency, breakdown. Same inputs as details. Unbookable dates (e.g. below the minimum stay) → `available: false` + `unavailability_reason`, `pricing: null`; check `min_nights` with `airbnb_listing_calendar`. |
+| `airbnb_listing_cancellation_policy` | `GET /v1/airbnb/listing/{id}/cancellation-policy` or `/v1/airbnb/listing/cancellation-policy-from-url?url=` | Policy type, summary, refund milestones. `check_in`/`check_out`, `adults` 1–16, `currency`. Unbookable dates → `available: false`, empty policy. |
+| `airbnb_listing_payment_methods` | `GET /v1/airbnb/listing/{id}/payment-methods` or `/v1/airbnb/listing/payment-methods-from-url?url=` | Payment methods and plans; same inputs as cancellation policy. Unbookable dates → `available: false`, empty lists. |
+| `airbnb_listing_overview` | `GET /v1/airbnb/listing/{id}/overview` | No dates. Description, guest/bedroom/bed/bath counts, room arrangements. |
+| `airbnb_listing_photos` | `GET /v1/airbnb/listing/{id}/photos` | No dates. Full gallery in display order with captions and room grouping. |
 | `airbnb_listing_calendar` | `GET /v1/airbnb/listing/{id}/calendar` or `/v1/airbnb/listing/calendar-from-url?url=` | Daily availability from this month; `months=1..12` (default 12). No price quote. |
 
-REST also has per-listing `pricing`, `cancellation-policy`, `payment-methods`, and `extract-id`.
+REST also has `extract-id`.
 
 ## Google Reviews
 

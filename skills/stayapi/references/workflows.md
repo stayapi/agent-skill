@@ -175,7 +175,7 @@ curl -sS "${AUTH[@]}" --get "$BASE/v1/airbnb/search" \
 
 Keep requesting `page+1` while `has_next_page` is true (`total_pages` ≤ 15; a page past the last is an empty 200). Every page is a separate billed call, so stop once you have enough. To collect more listings than one search allows (e.g. thousands for a city), tile it with postal codes and page each one; results are centered on the location rather than bounded by it and can overlap, so dedupe by `listing_id`. `availability_verified` is always false; `page_scope` is deprecated (use `page`). A dated result exposes `displayed_price` only when `price_applies_to_requested_dates=true`; an undated result omits all prices.
 
-**MCP**: `airbnb_listing_details(url="https://www.airbnb.com/rooms/22120898", check_in=..., check_out=...)` · `airbnb_listing_reviews(listing_id=22120898, sort_by="MOST_RECENT")` · `airbnb_listing_calendar(listing_id=22120898, months=3)`
+**MCP**: `airbnb_listing_details(url="https://www.airbnb.com/rooms/22120898", check_in=..., check_out=...)` · `airbnb_listing_pricing(listing_id="22120898", check_in=..., check_out=...)` · `airbnb_listing_reviews(listing_id=22120898, sort_by="MOST_RECENT")` · `airbnb_listing_calendar(listing_id=22120898, months=3)`
 
 **REST**:
 
@@ -194,7 +194,7 @@ curl -sS "${AUTH[@]}" \
 ```
 
 - `sort_by`: `BEST_QUALITY` (default) or `MOST_RECENT` — use `MOST_RECENT` for backfills, same stop-at-cutoff pattern as Booking.
-- REST also exposes per-listing `pricing`, `calendar`, `cancellation-policy`, and `payment-methods` (same `/v1/airbnb/listing/…` shape) — see https://stayapi.com/docs. For dates that cannot be booked, `pricing`, `cancellation-policy` and `payment-methods` return 200 with `available: false` and empty price/policy/payment data — check `available` before reading them.
+- Per-listing `pricing`, `cancellation-policy`, `payment-methods`, `overview` and `photos` are on REST (same `/v1/airbnb/listing/…` shape) and MCP (`airbnb_listing_*`). For dates that cannot be booked, `pricing`, `cancellation-policy` and `payment-methods` return 200 with `available: false` and empty price/policy/payment data — check `available` before reading them.
 
 ## 7. Hilton property → dated cash and full-points rewards
 
