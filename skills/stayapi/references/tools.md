@@ -85,11 +85,11 @@ Deep per-hotel data from Google Travel. Everything keys off an `entity_token` �
 | MCP tool | REST | What it does |
 |---|---|---|
 | `google_travel_resolve` | `GET /v1/google_travel/resolve` | Hotel name → `entity_token` candidates. First step. |
-| `google_travel_search` | `GET /v1/google_travel/search` | Free-text search → ~20 hotel cards (rating, price, class, token each); dates, guest-rating threshold (3.5/4.0/4.5), currency, pagination. No max-price filter — cap prices client-side. |
+| `google_travel_search` | `GET /v1/google_travel/search` | Free-text search → ~20 hotel cards (rating, price, class, token each); dates (check-in up to 330 days ahead), guest-rating threshold (3.5/4.0/4.5), currency, pagination. No max-price filter — cap prices client-side. |
 | `google_travel_summary` | `GET /v1/google_travel/summary` | Overall rating, review count, star histogram, per-topic sub-scores. |
 | `google_travel_info` | `GET /v1/google_travel/info` | Identity/metadata: address, coordinates, phone, check-in/out times, website, Maps ids. |
 | `google_travel_photos` | `GET /v1/google_travel/photos` | Photo gallery with dimensions. |
-| `google_travel_prices` | `GET /v1/google_travel/prices` | Nightly rate, usual-price band, partner booking offers. Optional paired `check_in`/`check_out` (YYYY-MM-DD, today/future, checkout later), `adults` 1–10 (default 2); omitted dates use Google defaults. |
+| `google_travel_prices` | `GET /v1/google_travel/prices` | Nightly rate, usual-price band, partner booking offers. Optional paired `check_in`/`check_out` (YYYY-MM-DD, check-in today to 330 days ahead — later is `invalid_input` / REST 400 — checkout later), `adults` 1–10 (default 2); omitted dates use Google defaults. |
 | `google_travel_rooms` | `GET /v1/google_travel/rooms` | Room-level offers per booking site for one stay: each partner's rooms (own names, photos, bed/view features) with per-rate nightly + whole-stay price, `free_cancellation` (+ ISO `free_cancellation_until` when unambiguous), `breakfast_included`; `official` = hotel's own site. Same params/dates as prices; calling both with the same parameters is fast. Only partners with a Google sponsored listing have rooms (often 2–4). No offers → no_results. No links: to send the user to a site, use that partner's offer in `google_travel_prices`. |
 | `google_travel_similar` | `GET /v1/google_travel/similar` | Similar hotels + rentals nearby, each with its own token to pivot to. |
 | `google_travel_nearby` | `GET /v1/google_travel/nearby` | Nearby POIs (attractions, transit, airports, restaurants) with drive/walk times. |
