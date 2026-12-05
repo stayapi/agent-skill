@@ -61,10 +61,21 @@ The skill contains documentation only — all data comes from your StayAPI accou
 
 Releases are tagged (`v0.1.0`, …) with a packaged `.skill` file attached. The skill is developed and validated alongside the StayAPI codebase; this repository is its public distribution home.
 
+## Publish to ClawHub
+
+For maintainers. ClawHub releases every published skill under **MIT-0**, the same licence as this repository. From the repository root on `main`, dry-run first, then publish:
+
+```bash
+npm i -g clawhub && clawhub login
+V="$(sed -n 's/^version: //p' skills/stayapi/SKILL.md)"   # ClawHub would otherwise start a new skill at 1.0.0
+clawhub skill publish ./skills/stayapi --slug stayapi --name "StayAPI" --version "$V" --categories integrations,research,lifestyle --topics "hotels,travel,booking,reviews,mcp" --dry-run
+clawhub skill publish ./skills/stayapi --slug stayapi --name "StayAPI" --version "$V" --categories integrations,research,lifestyle --topics "hotels,travel,booking,reviews,mcp"
+```
+
 ## Links & support
 
 - Documentation: https://stayapi.com/docs
 - MCP setup guide: https://stayapi.com/docs/mcp
 - Support: info@stayapi.com
 
-Licensed under [MIT](LICENSE).
+Licensed under [MIT-0](LICENSE) (MIT No Attribution).
