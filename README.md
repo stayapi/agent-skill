@@ -42,6 +42,18 @@ Download `stayapi.skill` from the [latest release](https://github.com/stayapi/ag
 
 For live data, also add the StayAPI connector: **Settings → Connectors → Add custom connector**, URL `https://api.stayapi.com/mcp`, then **Connect** and sign in to StayAPI.
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/stayapi/agent-skill
+```
+
+Paste your API key when the CLI asks for it. The extension adds the StayAPI MCP server and loads this skill. Gemini CLI first tries the latest GitHub release, whose only file is the Claude `stayapi.skill` package. If it then offers to install with `git clone` instead, answer yes.
+
+### Cline, Kilo Code and other MCP clients
+
+Add the remote MCP server `https://api.stayapi.com/mcp` (Streamable HTTP) with your key in an `X-API-Key` header. [`llms-install.md`](llms-install.md) has the steps and a Cline config.
+
 ## What's inside
 
 ```
