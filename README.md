@@ -63,7 +63,7 @@ Releases are tagged (`v0.1.0`, …) with a packaged `.skill` file attached. The 
 
 ## Publish to ClawHub
 
-For maintainers. ClawHub releases every published skill under **MIT-0**, whatever this repository's licence says. From the repository root on `main`, dry-run first, then publish:
+For maintainers. ClawHub releases every published skill under **MIT-0**, the same licence as this repository. From the repository root on `main`, dry-run first, then publish:
 
 ```bash
 npm i -g clawhub && clawhub login
@@ -78,4 +78,4 @@ clawhub skill publish ./skills/stayapi --slug stayapi --name "StayAPI" --version
 - MCP setup guide: https://stayapi.com/docs/mcp
 - Support: info@stayapi.com
 
-Licensed under [MIT](LICENSE).
+Licensed under [MIT-0](LICENSE) (MIT No Attribution).
