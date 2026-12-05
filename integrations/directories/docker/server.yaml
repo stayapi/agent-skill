@@ -1,0 +1,24 @@
+name: stayapi
+type: remote
+meta:
+  category: travel
+  tags:
+    - travel
+    - hotels
+    - reviews
+    - remote
+about:
+  title: StayAPI
+  description: Live hotel, vacation-rental and restaurant data from Booking.com, Airbnb, Expedia, Vrbo, Google Travel, TripAdvisor, Agoda, Trip.com, hotel chains and OpenTable. Search, prices, rooms, photos, reviews and availability.
+  icon: https://stayapi.com/icon.svg
+remote:
+  transport_type: streamable-http
+  url: https://api.stayapi.com/mcp
+  headers:
+    X-API-Key: "${STAYAPI_API_KEY}"
+config:
+  description: Your StayAPI API key, from the dashboard at stayapi.com.
+  secrets:
+    - name: stayapi.api_key
+      env: STAYAPI_API_KEY
+      example: <YOUR_API_KEY>
