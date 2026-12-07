@@ -12,7 +12,10 @@
   Results retain Booking's ranking; over-fetch and sort client-side only when needed.
 - Booking families require `children` plus exactly that many comma-separated
   `children_ages` (0–17). Only rates with `fits_requested_occupancy: true` support a
-  full-family comparison; price summaries are per room.
+  full-family comparison. A successful family quote can retain priced per-room rows
+  with false/null fit, null summary monetary fields, and an empty top-level tax
+  breakdown; that means unconfirmed fit, not sold out. Price summaries are per room,
+  never a multi-room reservation total.
 - Booking rate labels describe explicit anonymous rate markers. Treat a Genius label as
   evidence that a returned rate applied it, never as evidence of hotel eligibility.
 - Airbnb listing IDs must remain decimal strings end to end. Send MCP `listing_id` as a quoted string for 19-digit values; legacy numeric inputs stop at `9007199254740991`.
