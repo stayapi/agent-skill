@@ -1,5 +1,7 @@
 # StayAPI Agent Skill
 
+[![mcptry status and score](https://mcptry.com/badge/com.stayapi/mcp.svg)](https://mcptry.com/servers/com.stayapi/mcp)
+
 An [agent skill](https://docs.claude.com/en/docs/claude-code/skills) that teaches AI assistants to fetch **live hotel, vacation-rental, and restaurant data** through [StayAPI](https://stayapi.com): Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck (hotel-name search, details, reviews), Accor (ALL), Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution, award rooms, points calendar), WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable.
 
 With the skill installed, prompts like these just work:
