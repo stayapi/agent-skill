@@ -1,8 +1,27 @@
 ---
 name: stayapi
 description: Fetch live hotel, vacation-rental, and restaurant data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, or restaurant search and reservation data, or Google Maps place search and details (hours, phone, ratings) — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
+version: 0.1.90
+license: MIT-0
 metadata:
-  version: 0.1.87
+  version: 0.1.90
+  openclaw:
+    primaryEnv: STAYAPI_API_KEY
+    envVars:
+      - name: STAYAPI_API_KEY
+        required: false
+        description: "StayAPI API key from the stayapi.com dashboard; not needed when the StayAPI MCP server is already connected"
+    requires:
+      anyBins: [curl]
+    homepage: https://stayapi.com/docs
+    emoji: "🏨"
+  hermes:
+    tags: [hotels, travel, booking, reviews, mcp]
+required_environment_variables:
+  - name: STAYAPI_API_KEY
+    prompt: "StayAPI API key (optional)"
+    help: "Copy it from the stayapi.com dashboard. Skip it when the StayAPI MCP server is connected (OAuth or X-API-Key header)."
+    required_for: "REST calls without a connected StayAPI MCP server"
 ---
 
 # StayAPI — Live Hotel & Travel Data
@@ -46,6 +65,7 @@ Every call needs a StayAPI API key, sent as the `X-API-Key` header — except th
 1. **StayAPI MCP tools already connected** (tool names like `stayapi_*` or `mcp__stayapi__*`): just call them — the connector already carries the credentials (API key or OAuth sign-in), so you never touch a key.
 2. **`STAYAPI_API_KEY` environment variable**: use it by reference (`$STAYAPI_API_KEY`), never by value.
 3. **Neither present**: in claude.ai, Claude Desktop, or the Claude mobile app, have the user add the StayAPI connector (**Settings → Connectors → Add custom connector**, URL `https://api.stayapi.com/mcp`, then Connect and sign in — no key needed). Otherwise ask the user for their key, or point them to https://stayapi.com to create an account and copy it from the dashboard.
+   In any other agent (OpenClaw and others), have the user set `STAYAPI_API_KEY` in the agent's environment, or add the MCP server `https://api.stayapi.com/mcp` with an `X-API-Key` header.
 
 The key is a paid credential tied to the user's quota and billing. Never print it, echo it, log it, commit it to a repository, or paste it into code, config files, or chat output. In shell commands always interpolate the variable; if the user pastes a key literal, put it in an environment variable first and use the variable from then on.
 
@@ -58,6 +78,9 @@ claude mcp add --scope user --transport http stayapi https://api.stayapi.com/mcp
 ```
 
 (`--header` must come after the name and URL; a new session is needed to pick the server up.) In Claude on the web, desktop, or mobile, the user adds it under **Settings → Connectors → Add custom connector** with URL `https://api.stayapi.com/mcp` and signs in (OAuth, no key). Cursor and Claude Desktop config snippets: see [references/tools.md](https://github.com/stayapi/agent-skill/blob/main/skills/stayapi/references/tools.md#connecting-an-mcp-client) or https://stayapi.com/docs/mcp.
+
+Any other agent (OpenClaw and others): set `STAYAPI_API_KEY` in the agent's environment, or add the MCP server `https://api.stayapi.com/mcp` with an `X-API-Key` header.
+Hermes Agent: copy this skill folder to `~/.hermes/skills/travel/stayapi/`, then set `STAYAPI_API_KEY` in `~/.hermes/.env` or add the MCP server URL under `mcp_servers` in `~/.hermes/config.yaml` with an `X-API-Key` header.
 
 **REST.** Same data over plain HTTPS — use it when no MCP client is available or when scripting:
 
