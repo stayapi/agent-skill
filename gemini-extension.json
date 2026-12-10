@@ -1,6 +1,6 @@
 {
   "name": "stayapi",
-  "version": "0.1.87",
+  "version": "0.1.90",
   "description": "Live hotel, vacation-rental and restaurant data through StayAPI: Booking.com, Airbnb, Expedia, Vrbo, Google Travel, TripAdvisor, Agoda, Trip.com, hotel chains and OpenTable. Search, prices, rooms, photos, reviews and availability.",
   "mcpServers": {
     "stayapi": {
