@@ -1,0 +1,23 @@
+id: stayapi
+name: StayAPI
+description: Live hotel, vacation-rental and restaurant data from Booking.com, Airbnb, Expedia, Vrbo, Google Travel,
+  TripAdvisor, Agoda, Trip.com, hotel chains and OpenTable. Search, prices, rooms, photos, reviews and availability.
+author: stayapi
+url: https://github.com/stayapi/agent-skill
+category: search
+prerequisites:
+  - A StayAPI account and API key (stayapi.com)
+content:
+  - name: Remote Server
+    content: |
+      {
+        "type": "streamable-http",
+        "url": "https://api.stayapi.com/mcp",
+        "headers": {
+          "X-API-Key": "{{STAYAPI_API_KEY}}"
+        }
+      }
+parameters:
+  - name: StayAPI API Key
+    key: STAYAPI_API_KEY
+    placeholder: your_stayapi_api_key
