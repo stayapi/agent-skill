@@ -1,10 +1,10 @@
 ---
 name: stayapi
 description: Fetch live hotel, vacation-rental, and restaurant data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, or restaurant search and reservation data, or Google Maps place search and details (hours, phone, ratings) — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
-version: 0.1.90
+version: 0.1.91
 license: MIT-0
 metadata:
-  version: 0.1.90
+  version: 0.1.91
   openclaw:
     primaryEnv: STAYAPI_API_KEY
     envVars:
@@ -42,7 +42,7 @@ does not guarantee free cancellation throughout that day; refer to the rate poli
 for conditions. `refundable_until` remains an exact timestamp or null, and
 `cancellation_policy` is unchanged.
 
-Trip.com city/stay search supports an optional hotel-name keyword and up to 20 first-page cards, returning source prices and selected-room descriptions through
+Trip.com city/stay search supports child ages, an optional hotel-name keyword, an exact first-page hotel-ID filter, and up to 20 first-page cards, returning source prices and selected-room descriptions through
 `tripcom_search_hotels`; see [tool reference](references/tools.md#tripcom).
 
 
