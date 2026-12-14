@@ -7,7 +7,7 @@ Every capability, grouped by platform. Each row gives the MCP tool name and the 
 - [Booking.com](#bookingcom)
 - [Airbnb](#airbnb)
 - [Expedia](#expedia) · [Vrbo](#vrbo)
-- [Google Reviews](#google-reviews) · [Google Travel](#google-travel) · [Google Maps](#google-maps)
+- [Google Reviews](#google-reviews) · [Google Travel](#google-travel) · [Google Flights preview](#google-flights-preview) · [Google Maps](#google-maps)
 - [TripAdvisor](#tripadvisor)
 - [HolidayCheck](#holidaycheck)
 - [Accor (ALL)](#accor-all)
@@ -95,6 +95,18 @@ Deep per-hotel data from Google Travel. Everything keys off an `entity_token` �
 | `google_travel_similar` | `GET /v1/google_travel/similar` | Similar hotels + rentals nearby, each with its own token to pivot to. |
 | `google_travel_nearby` | `GET /v1/google_travel/nearby` | Nearby POIs (attractions, transit, airports, restaurants) with drive/walk times. |
 | `google_travel_reviews` | `GET /v1/google_reviews/travel/reviews` | Google-authored reviews: text `query` filter, `topic` (from summary's `topics[].category`), `sort`, token pagination. Exact creation/edit dates are best-effort on every page; unavailable lookups retain photo/null dates. Keep filters identical across pages. |
+
+## Google Flights preview
+
+Use only for one-way, one-adult, economy fare research; fares are observed prices, not booking guarantees. There are no round trips, passenger/cabin or stop filters, seller offers, or booking handoff.
+
+| MCP tool | REST | What it does |
+|---|---|---|
+| `google_travel_flights_locations` | `GET /v1/google_travel/flights/locations?query=` | Airport, city, and metro identifiers. Use returned IATA codes or Google metro IDs verbatim. |
+| `google_travel_flights_search` | `GET /v1/google_travel/flights/search` | One departure date: observed fares, duration, stops, and ordered local-time segments. Each segment keeps marketing airline code and flight number separate. |
+| `google_travel_flights_calendar` | `GET /v1/google_travel/flights/calendar` | Lowest observed fare for every date in an inclusive 1–31-day range; a null price means no fare that date. |
+
+All flight dates are future strict `YYYY-MM-DD`; origin and destination differ. Currency defaults to USD. The result is a direct object, not a `success`/`data` wrapper. A disabled feature is a temporary `service_unavailable` / REST 503 with retry guidance.
 
 ## Google Maps
 

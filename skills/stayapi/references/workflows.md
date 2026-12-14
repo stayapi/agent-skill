@@ -16,12 +16,13 @@ Dates in examples are placeholders — always use dates in the future, and pass 
 2. [Hotel details & photos (Booking)](#2-hotel-details--photos-booking)
 3. [Guest reviews & date-range backfill (Booking)](#3-guest-reviews--date-range-backfill-booking)
 4. [Google Travel hotel search](#4-google-travel-hotel-search)
-5. [Google reviews for a place](#5-google-reviews-for-a-place)
-6. [Airbnb destination search, listing details & reviews](#6-airbnb-destination-search-listing-details--reviews)
-7. [Hilton property → dated cash and full-points rewards](#7-hilton-property--dated-cash-and-full-points-rewards)
-8. [HolidayCheck name → details or reviews](#8-holidaycheck-name--details-or-reviews)
-9. [Marriott flexible dates → cheapest check-in dates](#9-marriott-flexible-dates--cheapest-check-in-dates)
-10. [Kayak city → relative hotel-price calendar](#10-kayak-city--relative-hotel-price-calendar)
+5. [Google Flights preview](#5-google-flights-preview)
+6. [Google reviews for a place](#6-google-reviews-for-a-place)
+7. [Airbnb destination search, listing details & reviews](#7-airbnb-destination-search-listing-details--reviews)
+8. [Hilton property → dated cash and full-points rewards](#8-hilton-property--dated-cash-and-full-points-rewards)
+9. [HolidayCheck name → details or reviews](#9-holidaycheck-name--details-or-reviews)
+10. [Marriott flexible dates → cheapest check-in dates](#10-marriott-flexible-dates--cheapest-check-in-dates)
+11. [Kayak city → relative hotel-price calendar](#11-kayak-city--relative-hotel-price-calendar)
 
 ---
 
@@ -134,7 +135,24 @@ curl -sS "${AUTH[@]}" -G "$BASE/v1/google_travel/search" \
 
 For a deep-dive on one property (review histogram, photo gallery, rate band, room offers, similar hotels, nearby POIs), pass a card's `entity_token` to the other `google_travel_*` tools, or resolve one by name with `google_travel_resolve`. See [tools.md](tools.md#google-travel).
 
-## 5. Google reviews for a place
+## 5. Google Flights preview
+
+Use for a one-way, one-adult, economy fare question. It has no round trips or booking handoff, and returns observed fares rather than a guarantee.
+
+**MCP**: `google_travel_flights_locations(query="London")` → select an IATA airport code or returned metro ID → `google_travel_flights_search(origin="LHR", destination="LIS", departure_date="2027-01-19", currency="EUR")`.
+
+For flexible dates, call `google_travel_flights_calendar` with the same route, `start_date`, and `end_date`; the inclusive range has at most 31 dates. A date whose `price` is null has no available fare. Flight segments retain local arrival/departure times and separate marketing airline code from flight number. Do not infer a seller, ticket rules, or booking action from the result.
+
+**REST**:
+
+```bash
+curl -sS "${AUTH[@]}" -G "$BASE/v1/google_travel/flights/locations" \
+  --data-urlencode "query=London"
+curl -sS "${AUTH[@]}" -G "$BASE/v1/google_travel/flights/search" \
+  -d origin=LHR -d destination=LIS -d departure_date=2027-01-19 -d currency=EUR
+```
+
+## 6. Google reviews for a place
 
 **MCP**: `google_reviews_for_place(query="Bellagio Las Vegas")` — or `data_id=` if known.
 
@@ -159,7 +177,7 @@ Details that matter for review requests:
 - **Edited reviews reorder by edit time**, while `iso_date` keeps the *original* post date — a review "edited 6 hours ago" can carry `iso_date: 2018-…`. A paginate-until-cutoff backfill on Google reviews must tolerate these outliers rather than stopping at the first old `iso_date`.
 - **Two Google review surfaces exist**: this one (`google_reviews_for_place`) works for any place type — hotels, restaurants, attractions (paged from Google Travel when it knows the place, else Google Maps' first 5 reviews). `google_travel_reviews` is Google's hotel-only Travel surface (entity_token-keyed, supports topic filters). For a hotel either works: answer "Google reviews for X" with this one; use the travel one when you're already holding an `entity_token` or need topic/text filtering. See [tools.md](tools.md#google-travel).
 
-## 6. Airbnb destination search, listing details, reviews & calendar
+## 7. Airbnb destination search, listing details, reviews & calendar
 
 Use destination search when the user needs listings; it is not a property-name lookup. `location` is a city, neighborhood, or postal code (`30308`, `SW1A 1AA`). Each call returns one `page` (1–15, 18 listings) — Airbnb caps a search at ~270 listings. Airbnb URL→ID is instant — passing a URL costs nothing extra.
 
@@ -196,7 +214,7 @@ curl -sS "${AUTH[@]}" \
 - `sort_by`: `BEST_QUALITY` (default) or `MOST_RECENT` — use `MOST_RECENT` for backfills, same stop-at-cutoff pattern as Booking.
 - Per-listing `pricing`, `cancellation-policy`, `payment-methods`, `overview` and `photos` are on REST (same `/v1/airbnb/listing/…` shape) and MCP (`airbnb_listing_*`). For dates that cannot be booked, `pricing`, `cancellation-policy` and `payment-methods` return 200 with `available: false` and empty price/policy/payment data — check `available` before reading them.
 
-## 7. Hilton property → dated cash and full-points rewards
+## 8. Hilton property → dated cash and full-points rewards
 
 Resolve a Hilton URL or search a place, then pass the seven-character
 `hotel_code` to dated rooms. Request 1–9 rooms with the same 1–4 adults and
@@ -238,7 +256,7 @@ the cause is sold out or closed. Offer other dates or
 properties if useful; do not retry the same query as a provider error. Unknown
 or malformed availability still fails and follows the normal error policy.
 
-## 8. HolidayCheck name → details or reviews
+## 9. HolidayCheck name → details or reviews
 
 Search by name when the user does not have a UUID. Use the returned `hotel_id`
 directly for details or reviews; the short provider URL returned by search is not
@@ -273,7 +291,7 @@ A supplied `review_date` is HolidayCheck's entry timestamp and `stay_date` is a
 separate month. `original_language` and `language` are source locales, not a
 translation guarantee. Owner replies are not returned.
 
-## 9. Marriott flexible dates → cheapest check-in dates
+## 10. Marriott flexible dates → cheapest check-in dates
 
 Use when the user has a date window rather than fixed dates ("cheapest 3 nights
 in Los Angeles in November with our MMP code"). There is no flexible-dates
@@ -299,7 +317,7 @@ after `date_from`); split longer windows. Rank only `available: true` dates by
 calendar means the property has no rate under it for that window, not an error.
 Each call costs one credit, so budget one per property per window.
 
-## 10. Kayak city → relative hotel-price calendar
+## 11. Kayak city → relative hotel-price calendar
 
 1. Call `kayak_lookup_destination(query="Paris", limit=10)` and choose the intended city using country/region. Preserve its `city_id` string.
 2. Call `kayak_buzz_calendar(city_id="36014")` with the chosen ID.

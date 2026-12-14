@@ -1,10 +1,10 @@
 ---
 name: stayapi
-description: Fetch live hotel, vacation-rental, and restaurant data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, or restaurant search and reservation data, or Google Maps place search and details (hours, phone, ratings) — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
-version: 0.1.91
+description: Fetch live hotel, vacation-rental, restaurant, and Google Flights preview data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, restaurant search and reservation data, Google Maps place search/details, or one-way economy flight fare lookup — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
+version: 0.1.92
 license: MIT-0
 metadata:
-  version: 0.1.91
+  version: 0.1.92
   openclaw:
     primaryEnv: STAYAPI_API_KEY
     envVars:
@@ -46,7 +46,7 @@ Trip.com city/stay search supports child ages, an optional hotel-name keyword, a
 `tripcom_search_hotels`; see [tool reference](references/tools.md#tripcom).
 
 
-StayAPI is a hosted API that returns live, structured data from the major travel platforms: Booking.com, Airbnb, Expedia, Vrbo, Google Hotels / Google Travel / Google Reviews / Google Maps, TripAdvisor, Agoda, Trip.com, HolidayCheck, Accor (ALL), Radisson, Marriott Bonvoy, Hilton, Hyatt (URL resolution and rooms beta), WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. One successful data call or definitive business negative costs one quota unit, on any platform, over either transport. MCP input/provider/protocol failures do not consume quota.
+StayAPI is a hosted API that returns live, structured data from major travel platforms, plus a Google Flights preview for one-way fares: Booking.com, Airbnb, Expedia, Vrbo, Google Hotels / Google Travel / Google Reviews / Google Maps, TripAdvisor, Agoda, Trip.com, HolidayCheck, Accor (ALL), Radisson, Marriott Bonvoy, Hilton, Hyatt (URL resolution and rooms beta), WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. One successful data call or definitive business negative costs one quota unit, on any platform, over either transport. MCP input/provider/protocol failures do not consume quota.
 
 For MakeMyTrip India, search by city and stay, then use `makemytrip_get_hotel_rates` with the returned hotel ID and the same stay for room rate plans and nightly INR prices. See the [tool reference](references/tools.md#makemytrip-india).
 
@@ -116,10 +116,11 @@ The core flows below cover most requests; [references/workflows.md](references/w
 2. **Hotel details & photos** (Booking): `hotel_id` → compact details / full signed photo gallery.
 3. **Guest reviews & date-range backfill** (Booking): paginated reviews; `sort=recent_desc` + paginate-until-cutoff for "all reviews since X".
 4. **Google Travel hotel search**: free-text query ("hotels in Lisbon") + optional dates → priced hotel cards, each with an `entity_token` for the other `google_travel_*` tools.
-5. **Google reviews for a place**: name or `data_id` → Google reviews with pagination.
-6. **Airbnb destination search, details, pricing, reviews & calendar**: destination (city or postal code) → listing cards, 18 per page (pages 1–15), then `listing_id` → details or pricing / cancellation policy / payment methods (dates required), overview or photos (no dates), reviews, or 1–12 months of daily availability.
-7. **HolidayCheck hotel data**: hotel name → UUID search result → details or one fixed ten-review page; `recent_desc` for newest-first review collection.
-8. **Kayak city calendar or property content**: city name → `kayak_lookup_destination` → `city_id` → `kayak_buzz_calendar` for relative bands. For a hotel name, `kayak_hotel_lookup` → `hotel_id` → `kayak_hotel_reviews`. For a property URL, use `kayak_hotel_url_to_id` once, call details/photos/amenities with the canonical URL, and paginate reviews with the extracted hotel ID. Kayak does not provide live room rates through this surface.
+5. **Google Flights preview**: city/airport name → `google_travel_flights_locations` → IATA code or metro ID → one-way economy fare search or inclusive 1–31-day fare calendar. Fares are observations, not booking guarantees.
+6. **Google reviews for a place**: name or `data_id` → Google reviews with pagination.
+7. **Airbnb destination search, details, pricing, reviews & calendar**: destination (city or postal code) → listing cards, 18 per page (pages 1–15), then `listing_id` → details or pricing / cancellation policy / payment methods (dates required), overview or photos (no dates), reviews, or 1–12 months of daily availability.
+8. **HolidayCheck hotel data**: hotel name → UUID search result → details or one fixed ten-review page; `recent_desc` for newest-first review collection.
+9. **Kayak city calendar or property content**: city name → `kayak_lookup_destination` → `city_id` → `kayak_buzz_calendar` for relative bands. For a hotel name, `kayak_hotel_lookup` → `hotel_id` → `kayak_hotel_reviews`. For a property URL, use `kayak_hotel_url_to_id` once, call details/photos/amenities with the canonical URL, and paginate reviews with the extracted hotel ID. Kayak does not provide live room rates through this surface.
 
 For dated Agoda city discovery, use `agoda_search_hotels` with a numeric city ID and stay dates. For an Agoda hotel name, use `agoda_hotel_lookup` and select a candidate ID before details, prices or reviews. Use `agoda_hotel_details` for date-free source address, description, amenities, photos and useful_information (declared room count, opening year and check-in/out); missing values stay null and year_opened is not construction year. Respect its explicit obfuscated-address flag. Use `agoda_hotel_url_to_id` when you have a hotel URL.
 
