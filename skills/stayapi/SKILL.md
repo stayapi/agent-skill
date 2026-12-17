@@ -1,10 +1,10 @@
 ---
 name: stayapi
 description: Fetch live hotel, vacation-rental, restaurant, and Google Flights preview data through StayAPI (stayapi.com) — Booking.com, Airbnb, Expedia, Vrbo, Google Hotels, Google Travel, Google Reviews, Google Maps, TripAdvisor, Agoda, Trip.com, Ctrip, HolidayCheck, Accor, Radisson, Marriott Bonvoy, Hilton, IHG, Wyndham, Hyatt (URL resolution and rooms beta), Kayak, WeHotel (Jin Jiang), MakeMyTrip India, and OpenTable. Use whenever the user wants real hotel prices, availability, room-type catalogs, rooms, photos, guest reviews, review backfills or monitoring, destination or property ID lookups, restaurant search and reservation data, Google Maps place search/details, or one-way economy flight fare lookup — even if they never mention StayAPI by name. Works through the StayAPI MCP server or plain REST with an API key.
-version: 0.1.92
+version: 0.1.93
 license: MIT-0
 metadata:
-  version: 0.1.92
+  version: 0.1.93
   openclaw:
     primaryEnv: STAYAPI_API_KEY
     envVars:

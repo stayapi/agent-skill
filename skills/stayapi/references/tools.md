@@ -156,7 +156,7 @@ Covers Sofitel, Fairmont, Novotel, Ibis, and other Accor brands. Search takes `l
 | `accor_hotel_url_to_id` | `GET /v1/accor/hotel/url-to-id?url=` | Accor hotel URL → `hotel_id` (+ normalized URL). Parsed locally; existence not checked. |
 | `accor_hotel_details` | `GET /v1/accor/hotel/details` | Full property content: contact, descriptions, room catalogue, facilities, media. |
 | `accor_hotel_amenities` | `GET /v1/accor/hotel/amenities` | Amenity categories/services with fee + location metadata. |
-| `accor_hotel_reviews` | `GET /v1/accor/hotel/reviews` | Guest reviews + hotel responses — capped at 20 total. |
+| `accor_hotel_reviews` | `GET /v1/accor/hotel/reviews` | Public guest reviews and hotel responses. `limit` is 1–20 and defaults to 20. Lowercase `language` is `en` or `fr` and defaults to `en`. Use `language=fr` for Accor's French reviews. Reviews are not translated. No cursor or coverage guarantee. |
 | `accor_hotel_rooms` | `GET /v1/accor/hotel/rooms` | Bookable room offers grouped into types with rate plans and policies. `adults` 1–8. |
 | `accor_hotel_photos` | `GET /v1/accor/hotel/photos` | Full photo/video gallery, public URLs at every size. Optional `categories` must come from the documented list (e.g. `BEDROOM`, `POOL`); an unknown one is `invalid_input` listing the valid values. |
 | `accor_price_calendar` | `GET /v1/accor/hotel/price-calendar` | Per-date cheapest offer, window up to 60 days; `nights` 1–30, `adults` 1–8, `date_from` not in the past. |
